@@ -86,10 +86,12 @@ def choose(g):
  if len(g['legal_moves'])==1:return g['legal_moves'][0]
  text,side,quiet=g['position'].split();b=board(text);s=1 if side=='b' else 4
  q=int(quiet);h=400-g['plies'];T={};H={};nodes=0;limit=30000 if g['plies']<80 else 15000
- move=gen(b,s)[0][1];v=sum(V[b[i]][i] for i in Q)
+ move=gen(b,s)[0][1];v=sum(V[b[i]][i] for i in Q);score=0
  for depth in range(1,40):
   try:
-   score=search(b,s,q,h,depth,-20000,20000,v)
+   x=search(b,s,q,h,depth,score-32,score+32,v)
+   if abs(x-score)>=32:x=search(b,s,q,h,depth,-20000,20000,v)
+   score=x
    move=T[b,s,q,h][3]
    if abs(score)>9000:break
   except OverflowError:break
