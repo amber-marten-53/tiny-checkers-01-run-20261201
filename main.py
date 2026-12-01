@@ -43,6 +43,14 @@ def gen(b,s):
      m.append((bytes(a),(i,j),0,V[a[j]][j]-V[p][i]));a[j]=0
   a[i]=p
  return c or m
+L={(i,j):max(abs(ord(N[i][0])-ord(N[j][0])),abs(ord(N[i][1])-ord(N[j][1]))) for i in Q for j in Q}
+def value(b,v):
+ n=32-b.count(0);v=int(v*(120-n)/96)
+ if n<7 and abs(v)>80:
+  s=1 if v>0 else 4
+  kings=[i for i in Q if b[i]==s+1];foes=[i for i in Q if b[i] in (5-s,6-s)]
+  if foes:v-=(1 if s==1 else -1)*2*sum(min(L[i,j] for j in foes) for i in kings)
+ return v
 def search(b,s,q,h,d,a,z,v):
  global nodes
  nodes+=1
@@ -51,10 +59,10 @@ def search(b,s,q,h,d,a,z,v):
  key=(b,s,q,h);tt=T.get(key);start=a
  if tt and tt[0]>=d and (tt[2]==0 or tt[2]==1 and tt[1]>=z or tt[2]==-1 and tt[1]<=a):return tt[1]
  ms=gen(b,s)
- if not ms:return -10000
+ if not ms:return -10000-h
  if h<=0:return 0
  sign=1 if s==1 else -1
- if d<=0 and not ms[0][2]:return sign*v
+ if d<=0 and not ms[0][2]:return sign*value(b,v)
  d=max(0,d);best=-20000;move=ms[0][1]
  ms.sort(key=lambda m:(tt is not None and m[1]==tt[3],sign*m[3]+H.get((s,m[1][0],m[1][-1]),0)),reverse=True)
  for n,(c,path,cap,delta) in enumerate(ms):
@@ -85,7 +93,8 @@ def choose(g):
    move=T[b,s,q,h][3]
    if abs(score)>9000:break
   except OverflowError:break
- return ''.join(N[i] for i in move)
+ move=''.join(N[i] for i in move)
+ return move if move in g['legal_moves'] else g['legal_moves'][0]
 def run():
  from urllib.parse import urlsplit
  u=urlsplit(os.environ['MAKEFUN_ENV_URL'])
