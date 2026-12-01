@@ -57,8 +57,15 @@ def search(b,s,q,h,d,a,z,v):
  if d<=0 and not ms[0][2]:return sign*v
  d=max(0,d);best=-20000;move=ms[0][1]
  ms.sort(key=lambda m:(tt is not None and m[1]==tt[3],sign*m[3]+H.get((s,m[1][0],m[1][-1]),0)),reverse=True)
- for c,path,cap,delta in ms:
-  val=-search(c,5-s,0 if cap else q+1,h-1,d-1,a=-z,z=-a,v=v+delta)
+ for n,(c,path,cap,delta) in enumerate(ms):
+  nd=d-1+(len(ms)==1)
+  def child(depth,lo,hi):return -search(c,5-s,0 if cap else q+1,h-1,depth,-hi,-lo,v+delta)
+  if n:
+   r=int(d>2 and n>2 and not cap and abs(delta)<40 and z==a+1)
+   val=child(nd-r,a,a+1)
+   if r and val>a:val=child(nd,a,a+1)
+   if a<val<z:val=child(nd,a,z)
+  else:val=child(nd,a,z)
   if val>best:best=val;move=path
   a=max(a,val)
   if a>=z:
@@ -70,7 +77,7 @@ def choose(g):
  global nodes,limit,T,H
  if len(g['legal_moves'])==1:return g['legal_moves'][0]
  text,side,quiet=g['position'].split();b=board(text);s=1 if side=='b' else 4
- q=int(quiet);h=400-g['plies'];T={};H={};nodes=0;limit=10000
+ q=int(quiet);h=400-g['plies'];T={};H={};nodes=0;limit=30000 if g['plies']<80 else 15000
  move=gen(b,s)[0][1];v=sum(V[b[i]][i] for i in Q)
  for depth in range(1,40):
   try:
